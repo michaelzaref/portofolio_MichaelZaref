@@ -1,0 +1,130 @@
+@import 'tailwindcss';
+
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+@source '../../storage/framework/views/*.php';
+@source '../views/**/*.blade.php';
+
+@theme {
+    --font-sans: 'DM Sans', ui-sans-serif, system-ui, sans-serif;
+    --font-display: 'Syne', ui-sans-serif, system-ui, sans-serif;
+
+    --color-surface: #08080d;
+    --color-surface-elevated: #111118;
+    --color-surface-card: #16161f;
+    --color-border: rgba(255, 255, 255, 0.08);
+    --color-accent: #6366f1;
+    --color-accent-light: #818cf8;
+    --color-glow: #22d3ee;
+}
+
+@layer base {
+    html {
+        scroll-behavior: smooth;
+    }
+
+    body {
+        @apply bg-surface text-white/90 font-sans antialiased;
+    }
+
+    ::selection {
+        @apply bg-accent/40 text-white;
+    }
+}
+
+@layer components {
+    .mesh-bg {
+        background-color: var(--color-surface);
+        background-image:
+            radial-gradient(ellipse 80% 60% at 10% -10%, rgba(99, 102, 241, 0.18), transparent),
+            radial-gradient(ellipse 60% 50% at 90% 10%, rgba(34, 211, 238, 0.12), transparent),
+            radial-gradient(ellipse 50% 40% at 50% 100%, rgba(139, 92, 246, 0.1), transparent);
+    }
+
+    .grid-pattern {
+        background-image:
+            linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+            linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+        background-size: 64px 64px;
+        mask-image: radial-gradient(ellipse 70% 60% at 50% 30%, black, transparent);
+    }
+
+    .gradient-text {
+        @apply bg-clip-text text-transparent;
+        background-image: linear-gradient(135deg, #fff 0%, #a5b4fc 45%, #22d3ee 100%);
+    }
+
+    .glass-card {
+        @apply rounded-2xl border border-white/10 bg-white/[0.03] backdrop-blur-xl;
+    }
+
+    .glass-card-hover {
+        @apply rounded-2xl border border-white/10 bg-white/[0.03] backdrop-blur-xl transition-all duration-500 hover:border-accent/30 hover:bg-white/[0.06] hover:shadow-[0_0_40px_-10px_rgba(99,102,241,0.35)];
+    }
+
+    .nav-link {
+        @apply text-sm text-white/50 transition hover:text-white;
+    }
+
+    .nav-link.active {
+        @apply text-white;
+    }
+
+    .btn-primary {
+        @apply inline-flex items-center justify-center gap-2 rounded-full bg-white px-7 py-3.5 text-sm font-semibold text-surface transition hover:bg-white/90 hover:shadow-[0_0_30px_-5px_rgba(255,255,255,0.4)];
+    }
+
+    .btn-outline {
+        @apply inline-flex items-center justify-center gap-2 rounded-full border border-white/20 px-7 py-3.5 text-sm font-semibold text-white transition hover:border-white/40 hover:bg-white/5;
+    }
+
+    .section-label {
+        @apply font-display text-xs font-semibold uppercase tracking-[0.25em] text-accent-light;
+    }
+
+    .section-title {
+        @apply font-display text-3xl font-bold tracking-tight text-white md:text-4xl;
+    }
+
+    .skill-bar {
+        @apply h-1.5 overflow-hidden rounded-full bg-white/10;
+    }
+
+    .skill-fill {
+        @apply h-full rounded-full bg-gradient-to-r from-accent to-glow transition-all duration-1000;
+    }
+
+    .input-field {
+        @apply w-full rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-sm text-white placeholder-white/30 outline-none transition focus:border-accent/50 focus:ring-2 focus:ring-accent/20;
+    }
+
+    .timeline-dot {
+        @apply absolute -left-[9px] top-1 h-4 w-4 rounded-full border-2 border-accent bg-surface;
+    }
+}
+
+@layer utilities {
+    .animate-fade-up {
+        animation: fadeUp 0.8s ease-out forwards;
+    }
+
+    .animate-fade-up-delay {
+        animation: fadeUp 0.8s ease-out 0.15s forwards;
+        opacity: 0;
+    }
+
+    .animate-fade-up-delay-2 {
+        animation: fadeUp 0.8s ease-out 0.3s forwards;
+        opacity: 0;
+    }
+}
+
+@keyframes fadeUp {
+    from {
+        opacity: 0;
+        transform: translateY(24px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
