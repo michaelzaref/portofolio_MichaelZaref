@@ -1,93 +1,223 @@
 @extends('layouts.portfolio')
 
 @section('content')
-    {{-- Hero --}}
-    <section id="home" class="min-h-screen flex items-center pt-16">
-        <div class="max-w-6xl mx-auto px-6 py-20 w-full">
-            <div class="grid lg:grid-cols-2 gap-16 items-center">
-                <div>
-                    <p class="section-label animate-fade-up mb-4">Portfolio</p>
-                    <h1 class="font-display text-5xl md:text-6xl lg:text-7xl font-bold leading-[1.05] animate-fade-up">
-                        Hi, I'm<br>
-                        <span class="gradient-text">{{ $portfolio['name'] }}</span>
-                    </h1>
-                    <p class="mt-6 text-xl text-white/60 leading-relaxed max-w-lg animate-fade-up-delay">
-                        {{ $portfolio['title'] }} — {{ $portfolio['tagline'] }}
-                    </p>
-                    <div class="mt-10 flex flex-wrap gap-4 animate-fade-up-delay-2">
-                        <a href="#projects" class="btn-primary">
-                            View My Work
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"/></svg>
-                        </a>
-                        <a href="#contact" class="btn-outline">Get In Touch</a>
-                    </div>
-                    <div class="mt-14 flex gap-10 animate-fade-up-delay-2">
-                        @foreach($portfolio['stats'] as $stat)
-                            <div>
-                                <p class="font-display text-3xl font-bold gradient-text">{{ $stat['value'] }}</p>
-                                <p class="text-xs text-white/40 mt-1 uppercase tracking-wider">{{ $stat['label'] }}</p>
-                            </div>
-                        @endforeach
-                    </div>
-                </div>
+    {{-- Hero: brand-first, one composition --}}
+    <section id="home" class="relative min-h-[100svh] flex flex-col justify-center pt-16 overflow-hidden">
+        <div class="hero-monogram" aria-hidden="true">MZ</div>
+        <div class="max-w-6xl mx-auto px-6 py-16 md:py-20 w-full relative z-[1]">
+            <p class="section-num animate-fade-up mb-5">Software engineer · Cairo</p>
+            <h1 class="hero-brand animate-fade-up">
+                {{ explode(' ', $portfolio['name'])[0] }}<span class="hero-accent-dot">.</span>
+            </h1>
+            <p class="mt-6 md:mt-8 font-display text-xl md:text-3xl font-semibold tracking-tight text-ink max-w-3xl animate-fade-up-delay leading-snug">
+                Backend systems, full-stack products &amp; automation that ship.
+            </p>
+            <p class="mt-5 text-base md:text-lg text-muted leading-relaxed max-w-2xl animate-fade-up-delay">
+                {{ $portfolio['tagline'] }}
+            </p>
+            <div class="mt-10 flex flex-wrap items-center gap-3 animate-fade-up-delay-2">
+                <a href="#projects" class="btn-primary">View projects</a>
+                <a href="#contact" class="btn-outline">Let's talk</a>
+                @if(!empty($portfolio['resume_url']) && $portfolio['resume_url'] !== '#')
+                    <a href="{{ $portfolio['resume_url'] }}" target="_blank" rel="noopener noreferrer" class="text-sm font-semibold text-muted hover:text-accent transition underline-offset-4 hover:underline px-2 min-h-[44px] inline-flex items-center">Download CV</a>
+                @endif
+            </div>
+            <p class="mt-8 text-sm text-muted animate-fade-up-delay-3">
+                {{ $portfolio['availability'] ?? 'Open to opportunities' }}
+                @if(!empty($portfolio['hero_stack']))
+                    <span class="mx-2 text-ink/20">·</span>
+                    <span class="font-mono text-xs tracking-wide">{{ implode(' · ', $portfolio['hero_stack']) }}</span>
+                @endif
+            </p>
+        </div>
+    </section>
 
-                <div class="relative hidden lg:flex justify-center animate-fade-up-delay">
-                    <div class="relative w-80 h-80">
-                        <div class="absolute inset-0 rounded-full bg-gradient-to-br from-accent/30 to-glow/20 blur-3xl"></div>
-                        <div class="relative w-full h-full rounded-3xl glass-card flex items-center justify-center overflow-hidden">
-                            <div class="text-center p-8">
-                                <div class="w-32 h-32 mx-auto rounded-2xl bg-gradient-to-br from-accent to-glow flex items-center justify-center font-display text-4xl font-bold text-white mb-6 shadow-[0_0_60px_-10px_rgba(99,102,241,0.6)]">
-                                    {{ collect(explode(' ', $portfolio['name']))->map(fn($w) => $w[0])->join('') }}
-                                </div>
-                                <p class="font-display font-semibold text-lg">{{ $portfolio['name'] }}</p>
-                                <p class="text-sm text-accent-light mt-1">{{ $portfolio['title'] }}</p>
-                                <p class="text-xs text-white/40 mt-3 flex items-center justify-center gap-1.5">
-                                    <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-                                    Available for work
-                                </p>
-                            </div>
-                        </div>
-                        <div class="absolute -top-4 -right-4 glass-card px-4 py-2 text-xs font-medium">
-                            Laravel Expert
-                        </div>
-                        <div class="absolute -bottom-4 -left-4 glass-card px-4 py-2 text-xs font-medium">
-                            Full Stack
-                        </div>
-                    </div>
+    {{-- Impact strip (below first viewport) --}}
+    <section class="stat-strip" aria-label="Impact metrics">
+        <div class="max-w-6xl mx-auto px-6 grid grid-cols-2 md:grid-cols-4 gap-6 md:gap-8">
+            @foreach($portfolio['stats'] as $stat)
+                <div class="stat-strip-item">
+                    <p class="stat-strip-value" data-counter="{{ $stat['value'] }}">0</p>
+                    <p class="stat-strip-label">{{ $stat['label'] }}</p>
                 </div>
+            @endforeach
+            <div class="stat-strip-item col-span-2 md:col-span-1">
+                <p class="stat-strip-value font-display text-2xl md:text-3xl leading-tight">Ship</p>
+                <p class="stat-strip-label">APIs, apps &amp; automation for live products</p>
             </div>
         </div>
     </section>
 
-    {{-- About --}}
-    <section id="about" class="py-24">
-        <div class="max-w-6xl mx-auto px-6">
-            <p class="section-label mb-3">About Me</p>
-            <h2 class="section-title mb-12">Building digital products<br>that make an impact</h2>
-
-            <div class="grid md:grid-cols-3 gap-6">
-                <div class="md:col-span-2 glass-card p-8 md:p-10">
-                    <p class="text-white/70 leading-relaxed text-lg">{{ $portfolio['about'] }}</p>
-                    <div class="mt-8 flex flex-wrap gap-3">
-                        @foreach(['Laravel', 'PHP', 'MySQL', 'Tailwind', 'Filament', 'Git'] as $tag)
-                            <span class="px-4 py-1.5 rounded-full text-xs font-medium border border-white/10 bg-white/5 text-white/60">{{ $tag }}</span>
-                        @endforeach
+    {{-- Process --}}
+    <section class="border-b border-border bg-white/70 py-12" aria-label="How I work">
+        <div class="max-w-6xl mx-auto px-6 grid sm:grid-cols-2 lg:grid-cols-4 gap-8 lg:gap-6">
+            @foreach([
+                ['01', 'Listen', 'Understand the product problem and constraints.'],
+                ['02', 'Shape', 'Architecture, API contracts, and clear scope.'],
+                ['03', 'Build', 'Ship production backends, apps, and automation.'],
+                ['04', 'Harden', 'Performance, security, and maintainable code.'],
+            ] as [$n, $t, $d])
+                <div class="story-step">
+                    <span class="section-num">{{ $n }}</span>
+                    <div>
+                        <p class="font-display text-xl font-semibold text-ink">{{ $t }}</p>
+                        <p class="text-sm text-muted mt-1.5 leading-relaxed">{{ $d }}</p>
                     </div>
                 </div>
-                <div class="space-y-4">
-                    @foreach($portfolio['services'] as $service)
-                        <div class="glass-card-hover p-6">
-                            <div class="w-10 h-10 rounded-xl bg-accent/20 flex items-center justify-center mb-4">
-                                @if($service['icon'] === 'code')
-                                    <svg class="w-5 h-5 text-accent-light" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"/></svg>
-                                @elseif($service['icon'] === 'cart')
-                                    <svg class="w-5 h-5 text-accent-light" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg>
+            @endforeach
+        </div>
+    </section>
+
+    {{-- Projects (primary) --}}
+    <section id="projects" class="py-20 md:py-28 bg-surface-elevated/60">
+        <div class="max-w-6xl mx-auto px-6">
+            <div class="reveal mb-12 md:mb-16 max-w-3xl">
+                <p class="section-num mb-4">Selected work</p>
+                <h2 class="font-display text-[clamp(2rem,5vw,3.4rem)] font-semibold leading-[1.08] tracking-tight text-ink">
+                    Work that ships to production
+                </h2>
+                <p class="mt-5 text-lg text-muted leading-relaxed">
+                    Platforms, e-commerce, gaming APIs, and automation — built end to end.
+                </p>
+            </div>
+
+            <div class="space-y-8 md:space-y-10">
+                @foreach($portfolio['projects'] as $index => $project)
+                    @php
+                        $href = $project['url'] ?: ($project['github'] ?: null);
+                        $flip = $index % 2 === 1;
+                    @endphp
+                    <div class="reveal cz-card group {{ $flip ? 'cz-card--flip' : '' }}">
+                        <div class="cz-card-media">
+                            <div class="cz-card-media-inner {{ empty($project['image']) && empty($project['logo']) ? 'cz-card-media-inner--empty' : '' }}">
+                                @if(!empty($project['image']))
+                                    <img
+                                        src="{{ $project['image'] }}"
+                                        alt="{{ $project['title'] }} project preview"
+                                        class="cz-card-shot"
+                                        width="960"
+                                        height="600"
+                                        loading="lazy"
+                                        decoding="async"
+                                    >
+                                @elseif(!empty($project['logo']))
+                                    <img
+                                        src="{{ $project['logo'] }}"
+                                        alt="{{ $project['title'] }} logo"
+                                        class="cz-card-logo"
+                                        loading="lazy"
+                                        decoding="async"
+                                    >
                                 @else
-                                    <svg class="w-5 h-5 text-accent-light" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M5 12h14M5 12a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v4a2 2 0 01-2 2M5 12a2 2 0 00-2 2v4a2 2 0 002 2h14a2 2 0 002-2v-4a2 2 0 00-2-2"/></svg>
+                                    <div class="cz-card-fallback-block">
+                                        <span class="cz-card-fallback">{{ $project['industry'] ?? 'Project' }}</span>
+                                        <span class="cz-card-fallback-title">{{ $project['title'] }}</span>
+                                    </div>
+                                @endif
+
+                                @if(!empty($project['logo']) && !empty($project['image']))
+                                    <div class="cz-card-logo-badge">
+                                        <img src="{{ $project['logo'] }}" alt="{{ $project['title'] }} logo" width="48" height="48" loading="lazy" decoding="async">
+                                    </div>
                                 @endif
                             </div>
-                            <h3 class="font-display font-semibold mb-2">{{ $service['title'] }}</h3>
-                            <p class="text-sm text-white/50">{{ $service['text'] }}</p>
+                        </div>
+
+                        <div class="cz-card-body">
+                            @if(!empty($project['category']))
+                                <p class="cz-card-category">{{ $project['category'] }}</p>
+                            @endif
+                            <h3 class="cz-card-title">
+                                @if($href)
+                                    <a href="{{ $href }}" target="_blank" rel="noopener noreferrer" class="cz-card-title-link">{{ $project['title'] }}</a>
+                                @else
+                                    {{ $project['title'] }}
+                                @endif
+                            </h3>
+                            @if(!empty($project['outcome']))
+                                <p class="cz-card-outcome">{{ $project['outcome'] }}</p>
+                            @endif
+                            <p class="cz-card-copy">{{ $project['description'] }}</p>
+                            <div class="cz-card-meta">
+                                @if(!empty($project['industry']))
+                                    <span class="cz-card-industry">{{ $project['industry'] }}</span>
+                                @endif
+                                @if(!empty($project['status']))
+                                    <span class="{{ match($project['status'] ?? '') { 'Live' => 'status-live', default => 'status-private' } }}">{{ $project['status'] }}</span>
+                                @endif
+                                @if(!empty($project['year']))
+                                    <span>{{ $project['year'] }}</span>
+                                @endif
+                            </div>
+                            <div class="flex flex-wrap gap-2 mt-5">
+                                @foreach($project['tags'] as $tagName)
+                                    <span class="chip">{{ $tagName }}</span>
+                                @endforeach
+                            </div>
+                            <div class="cz-card-actions">
+                                @if($project['url'])
+                                    <a href="{{ $project['url'] }}" target="_blank" rel="noopener noreferrer" class="cz-card-cta">
+                                        View live project <span aria-hidden="true">↗</span>
+                                    </a>
+                                @endif
+                                @if($project['github'])
+                                    <a href="{{ $project['github'] }}" target="_blank" rel="noopener noreferrer" class="cz-card-cta cz-card-cta--secondary">
+                                        Source <span aria-hidden="true">↗</span>
+                                    </a>
+                                @endif
+                                @if(!$project['url'] && !$project['github'] && ($project['status'] ?? '') === 'Private')
+                                    <span class="cz-card-cta cz-card-cta--muted">Private / NDA</span>
+                                @endif
+                            </div>
+                        </div>
+                    </div>
+                @endforeach
+            </div>
+        </div>
+    </section>
+
+    {{-- About + skills --}}
+    <section id="about" class="py-20 md:py-28">
+        <div class="max-w-6xl mx-auto px-6">
+            <div class="reveal mb-10 md:mb-12">
+                <p class="section-num mb-3">About</p>
+                <h2 class="section-title mb-4">A builder who ships systems that last</h2>
+            </div>
+
+            <div class="grid lg:grid-cols-12 gap-6 lg:gap-8">
+                <div class="reveal lg:col-span-7 gradient-border p-8 md:p-10">
+                    @if(!empty($portfolio['highlights']))
+                        <ul class="highlight-list space-y-3 mb-8">
+                            @foreach($portfolio['highlights'] as $highlight)
+                                <li>{{ $highlight }}</li>
+                            @endforeach
+                        </ul>
+                    @endif
+                    <p class="text-muted leading-relaxed text-lg">{{ $portfolio['about'] }}</p>
+                </div>
+                <div class="lg:col-span-5 space-y-4">
+                    @foreach($portfolio['services'] as $service)
+                        <div class="reveal glass-card-hover p-6">
+                            <h3 class="font-display text-xl text-ink mb-2">{{ $service['title'] }}</h3>
+                            <p class="text-sm text-muted leading-relaxed">{{ $service['text'] }}</p>
+                        </div>
+                    @endforeach
+                </div>
+            </div>
+
+            @php $skillGroups = collect($portfolio['skills'])->groupBy('category'); @endphp
+            <div class="reveal mt-12 md:mt-14" id="skills">
+                <p class="section-num mb-4">Expertise</p>
+                <h3 class="font-display text-2xl md:text-3xl text-ink mb-8">Skills &amp; tools</h3>
+                <div class="grid sm:grid-cols-2 gap-6 md:gap-8">
+                    @foreach($skillGroups as $category => $skills)
+                        <div class="glass-card p-6">
+                            <h4 class="font-mono text-xs font-medium tracking-[0.16em] uppercase text-accent mb-4">{{ $category }}</h4>
+                            <div class="flex flex-wrap gap-2">
+                                @foreach($skills as $skill)
+                                    <span class="chip chip--solid">{{ $skill['name'] }}</span>
+                                @endforeach
+                            </div>
                         </div>
                     @endforeach
                 </div>
@@ -95,147 +225,140 @@
         </div>
     </section>
 
-    {{-- Skills --}}
-    <section id="skills" class="py-24 bg-surface-elevated/50">
-        <div class="max-w-6xl mx-auto px-6">
-            <p class="section-label mb-3">Expertise</p>
-            <h2 class="section-title mb-12">Skills & Technologies</h2>
-
-            <div class="grid sm:grid-cols-2 gap-6">
-                @foreach($portfolio['skills'] as $skill)
-                    <div class="glass-card p-6" data-animate>
-                        <div class="flex justify-between items-center mb-3">
-                            <span class="font-medium">{{ $skill['name'] }}</span>
-                            <span class="text-sm text-accent-light">{{ $skill['level'] }}%</span>
-                        </div>
-                        <div class="skill-bar">
-                            <div class="skill-fill" style="width: {{ $skill['level'] }}%"></div>
-                        </div>
-                    </div>
-                @endforeach
-            </div>
-        </div>
-    </section>
-
     {{-- Experience --}}
-    <section id="experience" class="py-24">
+    <section id="experience" class="py-20 md:py-28 bg-white">
         <div class="max-w-6xl mx-auto px-6">
-            <p class="section-label mb-3">Career</p>
-            <h2 class="section-title mb-12">Work Experience</h2>
+            <div class="reveal mb-12 md:mb-14">
+                <p class="section-num mb-3">Career</p>
+                <h2 class="section-title">Work experience</h2>
+            </div>
 
-            <div class="relative border-l border-white/10 ml-3 space-y-10">
-                @foreach($portfolio['experience'] as $job)
-                    <div class="relative pl-8">
-                        <div class="timeline-dot"></div>
-                        <p class="text-xs text-accent-light font-medium uppercase tracking-wider mb-1">{{ $job['period'] }}</p>
-                        <h3 class="font-display text-xl font-semibold">{{ $job['role'] }}</h3>
-                        <p class="text-white/50 text-sm mb-3">{{ $job['company'] }}</p>
-                        <p class="text-white/60 leading-relaxed max-w-2xl">{{ $job['description'] }}</p>
+            <div class="relative ml-3">
+                <div class="timeline-line" aria-hidden="true"></div>
+                <div class="space-y-8">
+                    @foreach($portfolio['experience'] as $job)
+                        <div class="reveal relative pl-10">
+                            <div class="timeline-dot" aria-hidden="true"></div>
+                            <div class="glass-card p-6 md:p-8">
+                                <p class="section-num mb-2">{{ $job['period'] }}</p>
+                                <h3 class="font-display text-2xl text-ink">{{ $job['role'] }}</h3>
+                                <p class="text-muted text-sm mb-4">{{ $job['company'] }}</p>
+                                @if(!empty($job['highlights']))
+                                    <ul class="highlight-list space-y-2">
+                                        @foreach($job['highlights'] as $highlight)
+                                            <li class="text-sm">{{ $highlight }}</li>
+                                        @endforeach
+                                    </ul>
+                                @else
+                                    <p class="text-muted leading-relaxed max-w-2xl">{{ $job['description'] }}</p>
+                                @endif
+                            </div>
+                        </div>
+                    @endforeach
+                </div>
+            </div>
+
+            @if(!empty($portfolio['education']))
+                <div class="reveal mt-14 md:mt-16" id="education">
+                    <p class="section-num mb-3">Education</p>
+                    <h3 class="font-display text-2xl md:text-3xl text-ink mb-8">Studies</h3>
+                    <div class="grid md:grid-cols-2 gap-5">
+                        @foreach($portfolio['education'] as $edu)
+                            <div class="glass-card p-6 md:p-8">
+                                <p class="section-num mb-2">{{ $edu['period'] }}</p>
+                                <h4 class="font-display text-xl text-ink mb-2">{{ $edu['degree'] }}</h4>
+                                <p class="text-muted text-sm mb-3">{{ $edu['school'] }}</p>
+                                @if(!empty($edu['detail']))
+                                    <p class="text-muted text-sm leading-relaxed">{{ $edu['detail'] }}</p>
+                                @endif
+                            </div>
+                        @endforeach
                     </div>
-                @endforeach
-            </div>
-        </div>
-    </section>
-
-    {{-- Projects --}}
-    <section id="projects" class="py-24 bg-surface-elevated/50">
-        <div class="max-w-6xl mx-auto px-6">
-            <p class="section-label mb-3">Portfolio</p>
-            <h2 class="section-title mb-12">Featured Projects</h2>
-
-            <div class="grid md:grid-cols-2 gap-6">
-                @foreach($portfolio['projects'] as $project)
-                    <article class="glass-card-hover p-8 flex flex-col {{ ($project['featured'] ?? false) ? 'md:col-span-1' : '' }}">
-                        @if($project['featured'] ?? false)
-                            <span class="self-start px-3 py-1 rounded-full text-[10px] font-semibold uppercase tracking-wider bg-accent/20 text-accent-light mb-4">Featured</span>
-                        @endif
-                        <h3 class="font-display text-2xl font-bold mb-3">{{ $project['title'] }}</h3>
-                        <p class="text-white/55 leading-relaxed flex-1">{{ $project['description'] }}</p>
-                        <div class="flex flex-wrap gap-2 mt-6">
-                            @foreach($project['tags'] as $tag)
-                                <span class="px-3 py-1 rounded-lg text-xs bg-white/5 text-white/50 border border-white/5">{{ $tag }}</span>
-                            @endforeach
-                        </div>
-                        <div class="flex gap-4 mt-6 pt-6 border-t border-white/5">
-                            @if($project['url'])
-                                <a href="{{ $project['url'] }}" target="_blank" rel="noopener" class="text-sm font-medium text-accent-light hover:text-white transition flex items-center gap-1.5">
-                                    Live Demo
-                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
-                                </a>
-                            @endif
-                            @if($project['github'])
-                                <a href="{{ $project['github'] }}" target="_blank" rel="noopener" class="text-sm font-medium text-white/50 hover:text-white transition flex items-center gap-1.5">
-                                    Source Code
-                                    <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A8.341 8.341 0 0024 12c0-6.63-5.37-12-12-12z"/></svg>
-                                </a>
-                            @endif
-                        </div>
-                    </article>
-                @endforeach
-            </div>
+                </div>
+            @endif
         </div>
     </section>
 
     {{-- Contact --}}
-    <section id="contact" class="py-24">
+    <section id="contact" class="py-20 md:py-28">
         <div class="max-w-6xl mx-auto px-6">
-            <div class="grid lg:grid-cols-2 gap-16">
-                <div>
-                    <p class="section-label mb-3">Contact</p>
-                    <h2 class="section-title mb-6">Let's work together</h2>
-                    <p class="text-white/55 leading-relaxed mb-10">
-                        Have a project in mind or want to discuss an opportunity? Send me a message and I'll respond as soon as possible.
+            <div class="reveal cta-band mb-14 md:mb-16">
+                <p class="section-num mb-3">Next</p>
+                <h2 class="font-display text-2xl md:text-4xl text-ink mb-3">Have a project in mind?</h2>
+                <p class="text-muted mb-6 max-w-lg mx-auto">Tell me what you're building — I'll help shape and ship it.</p>
+            </div>
+
+            <div class="grid lg:grid-cols-2 gap-12 lg:gap-16">
+                <div class="reveal">
+                    <p class="section-num mb-3">Contact</p>
+                    <h2 class="section-title mb-5">Let's work together</h2>
+                    <p class="text-muted leading-relaxed mb-8 text-lg">
+                        Have a project or opportunity? Send a note — I usually reply within a day or two.
                     </p>
-                    <div class="space-y-4">
-                        <a href="mailto:{{ $portfolio['email'] }}" class="flex items-center gap-4 glass-card p-4 hover:border-accent/30 transition group">
-                            <div class="w-10 h-10 rounded-xl bg-accent/20 flex items-center justify-center group-hover:bg-accent/30 transition">
-                                <svg class="w-5 h-5 text-accent-light" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
+                    <div class="space-y-3">
+                        <div class="flex items-center gap-4 glass-card-hover p-5">
+                            <div class="min-w-0">
+                                <p class="section-num mb-1">Email</p>
+                                <a href="mailto:{{ $portfolio['email'] }}" class="font-medium text-ink hover:text-accent transition break-all">{{ $portfolio['email'] }}</a>
                             </div>
+                            <button type="button" id="copy-email" data-email="{{ $portfolio['email'] }}" class="ms-auto shrink-0 rounded-full border border-border px-3 py-2 text-xs text-muted hover:text-ink min-h-[44px]" aria-label="Copy email">Copy</button>
+                        </div>
+                        @if(!empty($portfolio['phone']))
+                            <a href="tel:{{ preg_replace('/\s+/', '', $portfolio['phone']) }}" class="flex items-center gap-4 glass-card-hover p-5">
+                                <div>
+                                    <p class="section-num mb-1">Phone</p>
+                                    <p class="font-medium text-ink">{{ $portfolio['phone'] }}</p>
+                                </div>
+                            </a>
+                        @endif
+                        @if($portfolio['linkedin'])
+                            <a href="{{ $portfolio['linkedin'] }}" target="_blank" rel="noopener noreferrer" class="flex items-center gap-4 glass-card-hover p-5">
+                                <div>
+                                    <p class="section-num mb-1">LinkedIn</p>
+                                    <p class="font-medium text-ink">Connect with me</p>
+                                </div>
+                            </a>
+                        @endif
+                        <a href="{{ $portfolio['github'] }}" target="_blank" rel="noopener noreferrer" class="flex items-center gap-4 glass-card-hover p-5">
                             <div>
-                                <p class="text-xs text-white/40">Email</p>
-                                <p class="font-medium">{{ $portfolio['email'] }}</p>
-                            </div>
-                        </a>
-                        <a href="{{ $portfolio['github'] }}" target="_blank" rel="noopener" class="flex items-center gap-4 glass-card p-4 hover:border-accent/30 transition group">
-                            <div class="w-10 h-10 rounded-xl bg-accent/20 flex items-center justify-center group-hover:bg-accent/30 transition">
-                                <svg class="w-5 h-5 text-accent-light" fill="currentColor" viewBox="0 0 24 24"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A8.341 8.341 0 0024 12c0-6.63-5.37-12-12-12z"/></svg>
-                            </div>
-                            <div>
-                                <p class="text-xs text-white/40">GitHub</p>
-                                <p class="font-medium">@michaelzaref</p>
+                                <p class="section-num mb-1">GitHub</p>
+                                <p class="font-medium text-ink">{{ trim(parse_url($portfolio['github'], PHP_URL_PATH) ?: 'GitHub', '/') }}</p>
                             </div>
                         </a>
                     </div>
                 </div>
 
-                <div class="glass-card p-8 md:p-10">
+                <div class="reveal gradient-border p-8 md:p-10">
                     @if(session('success'))
-                        <div class="mb-6 p-4 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-300 text-sm">
-                            {{ session('success') }}
+                        <div class="mb-6 p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-sm" role="status">{{ session('success') }}</div>
+                    @endif
+                    @if(session('error'))
+                        <div class="mb-6 p-4 rounded-xl bg-red-50 border border-red-200 text-red-700 text-sm" role="alert">{{ session('error') }}</div>
+                    @endif
+                    @if($errors->any())
+                        <div class="mb-6 p-4 rounded-xl bg-red-50 border border-red-200 text-red-700 text-sm" role="alert">
+                            <ul class="list-disc list-inside space-y-1">
+                                @foreach($errors->all() as $error)<li>{{ $error }}</li>@endforeach
+                            </ul>
                         </div>
                     @endif
 
-                    <form action="{{ route('contact.store') }}" method="POST" class="space-y-5">
+                    <form id="contact-form" action="{{ route('contact.store') }}" method="POST" class="space-y-5">
                         @csrf
                         <div>
-                            <label class="text-xs text-white/40 uppercase tracking-wider mb-2 block">Name</label>
-                            <input type="text" name="name" value="{{ old('name') }}" required class="input-field" placeholder="Your name">
-                            @error('name')<p class="text-red-400 text-xs mt-1">{{ $message }}</p>@enderror
+                            <label for="contact-name" class="section-num mb-2 block">Name</label>
+                            <input type="text" id="contact-name" name="name" value="{{ old('name') }}" required autocomplete="name" class="input-field" placeholder="Your name">
                         </div>
                         <div>
-                            <label class="text-xs text-white/40 uppercase tracking-wider mb-2 block">Email</label>
-                            <input type="email" name="email" value="{{ old('email') }}" required class="input-field" placeholder="you@email.com">
-                            @error('email')<p class="text-red-400 text-xs mt-1">{{ $message }}</p>@enderror
+                            <label for="contact-email" class="section-num mb-2 block">Email</label>
+                            <input type="email" id="contact-email" name="email" value="{{ old('email') }}" required autocomplete="email" class="input-field" placeholder="you@email.com">
                         </div>
                         <div>
-                            <label class="text-xs text-white/40 uppercase tracking-wider mb-2 block">Message</label>
-                            <textarea name="message" rows="5" required class="input-field resize-none" placeholder="Tell me about your project...">{{ old('message') }}</textarea>
-                            @error('message')<p class="text-red-400 text-xs mt-1">{{ $message }}</p>@enderror
+                            <label for="contact-message" class="section-num mb-2 block">Project</label>
+                            <textarea id="contact-message" name="message" rows="5" required maxlength="2000" aria-describedby="char-count" class="input-field resize-none" placeholder="Tell me about your idea...">{{ old('message') }}</textarea>
+                            <p id="char-count" class="char-count">0 / 2000</p>
                         </div>
-                        <button type="submit" class="btn-primary w-full">
-                            Send Message
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/></svg>
-                        </button>
+                        <button type="submit" class="btn-primary w-full">Send message</button>
                     </form>
                 </div>
             </div>

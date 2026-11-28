@@ -1,0 +1,14 @@
+services:
+  portfolio:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: michaelzaref_portfolio
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8090:80"
+    env_file:
+      - .env
+    volumes:
+      - ./storage:/app/storage
+      - ./bootstrap/cache:/app/bootstrap/cache

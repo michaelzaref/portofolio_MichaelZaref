@@ -12,7 +12,14 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        //
+        $middleware->trustProxies(at: '*');
+        $middleware->encryptCookies(except: [
+            \App\Services\SiteVisitTracker::COOKIE,
+            \App\Services\SiteVisitTracker::EXCLUDE_COOKIE,
+        ]);
+        $middleware->web(append: [
+            \App\Http\Middleware\TrackSiteVisit::class,
+        ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(

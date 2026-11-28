@@ -4,10 +4,9 @@ A modern developer portfolio built with **Laravel 13**, **Tailwind CSS 4**, and 
 
 ## Features
 
-- Dark luxury aesthetic with gradient accents
-- Responsive single-page layout
-- Sections: Hero, About, Skills, Experience, Projects, Contact
-- Contact form with validation
+- Responsive single-page portfolio
+- Contact form with email + DB persistence
+- **Filament admin** at `/admin` (inbox for contact messages)
 - Fully configurable via `config/portfolio.php`
 
 ## Quick Start
@@ -16,26 +15,24 @@ A modern developer portfolio built with **Laravel 13**, **Tailwind CSS 4**, and 
 composer install
 cp .env.example .env
 php artisan key:generate
+touch database/database.sqlite   # if using sqlite
+php artisan migrate --seed
 npm install && npm run build
 php artisan serve
 ```
 
-Open http://127.0.0.1:8000
+- Site: http://127.0.0.1:8000  
+- Admin: http://127.0.0.1:8000/admin  
+
+Set `ADMIN_EMAIL` / `ADMIN_PASSWORD` in `.env` before seeding (defaults are in `.env.example`).
 
 ## Customize
 
-Edit `config/portfolio.php` to update:
-
-- Name, title, bio, email
-- Skills, experience, projects
-- Social links (GitHub, LinkedIn)
+Edit `config/portfolio.php` to update name, title, bio, skills, experience, projects, and social links.
 
 ## Tech Stack
 
-- Laravel 13
-- Tailwind CSS 4
-- Vite 8
-- Blade templates
+- Laravel 13 · Filament 5 · Tailwind CSS 4 · Vite 8 · Blade
 
 ## License
 
